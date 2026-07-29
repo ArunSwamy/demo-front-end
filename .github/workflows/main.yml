@@ -1,26 +1,22 @@
-name: Deploy to GoDaddy via SSH
+name: Deploy to GoDaddy via FTP
 
 on:
   push:
     branches:
-      - main  # Triggers deployment every time you push to the main branch
+      - main # Triggers the deployment when you push to the main branch
 
 jobs:
-  deploy:
-    name: Upload Files to Server
+  web-deploy:
+    name: Sync Files
     runs-on: ubuntu-latest
-
+    
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4  # Clones your repository to the runner
+      - name: Get latest code
+        uses: actions/checkout@v4 # Fetches your repository code
 
-      - name: Sync Files to GoDaddy
-        uses: easingthemes/ssh-deploy@v5.1.0
+      - name: Sync files to GoDaddy
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_KEY }}
-          REMOTE_HOST: ${{ secrets.SSH_HOST }}
-          REMOTE_USER: ${{ secrets.SSH_USERNAME }}
-          ARGS: "-rlgoDIVzc --delete"  # Sync flags (removes deleted repo files from host)
-          SOURCE: "."  # The folder in your repo you want to upload
-          TARGET: ${{ secrets.REMOTE_TARGET }}  # Target directory on GoDaddy
-          EXCLUDE: "/.git/, /.github/, /node_modules/"  # Files to skip during upload
+          server: ${{ secrets.GODADDY_FTP_SERVER }}
+          username: ${{ secrets.GODADDY_FTP_USERNAME }}
+          password: ${{ secrets.GODADDY_FTP_PASSWORD }}
