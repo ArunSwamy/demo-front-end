@@ -1,19 +1,26 @@
-name: SSH Deploy
+name: Deploy to GoDaddy via SSH
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main  # Triggers deployment every time you push to the main branch
 
 jobs:
   deploy:
+    name: Upload Files to Server
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v2
-      - name: ssh deploy
-        uses: easingthemes/ssh-deploy@v2.1.4
-        env:
+      - name: Checkout Code
+        uses: actions/checkout@v4  # Clones your repository to the runner
+
+      - name: Sync Files to GoDaddy
+        uses: easingthemes/ssh-deploy@v5.1.0
+        with:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_KEY }}
           REMOTE_HOST: ${{ secrets.SSH_HOST }}
           REMOTE_USER: ${{ secrets.SSH_USERNAME }}
-          TARGET: ${{ secrets.REMOTE_TARGET }}
+          ARGS: "-rlgoDIVzc --delete"  # Sync flags (removes deleted repo files from host)
+          SOURCE: "."  # The folder in your repo you want to upload
+          TARGET: ${{ secrets.REMOTE_TARGET }}  # Target directory on GoDaddy
+          EXCLUDE: "/.git/, /.github/, /node_modules/"  # Files to skip during upload
