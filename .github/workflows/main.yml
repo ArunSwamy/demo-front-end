@@ -1,22 +1,19 @@
-name: Deploy PHP Application
+name: SSH Deploy
 
 on:
   push:
-    branches: main
+    branches: [ master ]
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     steps:
-    - uses: actions/checkout@v4
-    - name: Install Dependencies
-      run: composer install --no-dev --optimize-autoloader
-    - name: Deploy via Rsync
-      uses: AEnterprise/rsync-deploy@v1.0.2
-      env:
-        DEPLOY_KEY: ${{ secrets.SSH_KEY }}
-        ARGS: "-avz --delete"
-        SERVER: ${{ secrets.SSH_HOST }}
-        USER: ${{ secrets.SSH_USERNAME }}
-        FOLDER: "./"
-        TARGET: ${{ secrets.REMOTE_TARGET }}
+      - uses: actions/checkout@v2
+      - name: ssh deploy
+        uses: easingthemes/ssh-deploy@v2.1.4
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_KEY }}
+          REMOTE_HOST: ${{ secrets.SSH_HOST }}
+          REMOTE_USER: ${{ secrets.SSH_USERNAME }}
+          TARGET: ${{ secrets.REMOTE_TARGET }}
