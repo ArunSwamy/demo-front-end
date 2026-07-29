@@ -1,17 +1,22 @@
-name: Hello world example
+name: Deploy PHP Application
 
 on:
   push:
-    branches:
-      - main
+    branches: main
 
 jobs:
-  say-hello:
+  deploy:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-
-      - name: Print Hello
-        run: echo "Hello GitHub Actions"
+    - uses: actions/checkout@v4
+    - name: Install Dependencies
+      run: composer install --no-dev --optimize-autoloader
+    - name: Deploy via Rsync
+      uses: AEnterprise/rsync-deploy@v1.0.2
+      env:
+        DEPLOY_KEY: ${{ secrets.SSH_KEY }}
+        ARGS: "-avz --delete"
+        SERVER: ${{ secrets.SSH_HOST }}
+        USER: ${{ secrets.SSH_USERNAME }}
+        FOLDER: "./"
+        TARGET: ${{ secrets.REMOTE_TARGET }}
